@@ -3,6 +3,8 @@
 App web para **La Fábrica (Familia Sanna)**: toma de pedidos al estilo de `lafabricapedidos` (catálogo con fotos, sabores, carrito, WhatsApp e impresión térmica 80 mm) integrada con la gestión de `lafabrica-gestion` (clientes, pedidos guardados, producción, leche, historial de ventas, catálogo y usuarios).
 
 - **Sin build ni dependencias locales**: HTML + CSS + JavaScript estáticos. Se puede abrir desde cualquier hosting estático (GitHub Pages, Netlify, etc.).
+- **Sitio publicado**: https://santiagosanna25-cpu.github.io/lafabrica-gestion/
+- **Repositorio**: https://github.com/santiagosanna25-cpu/lafabrica-gestion (público, rama `main`, GitHub Pages desde la raíz).
 - **Backend**: Supabase (`La fabrica gestion`, proyecto `clwqnrhupatfgullmzwv`).
 - **Seguridad**: la app usa solo la `publishable key` pública; el acceso lo controlan las políticas RLS y los roles (`admin` / `familia`). Nunca se expone la `service_role`.
 
@@ -61,19 +63,19 @@ El número de WhatsApp también puede guardarse en la tabla `settings` (`key = '
 ### Supabase Auth (magic link)
 En **Authentication → URL Configuration**:
 
-- `Site URL`: la URL pública definitiva (hoy apunta al proyecto viejo `.../lafabrica-gestion-pruebas3.0/`; conviene cambiarla cuando se publique este repo).
-- `Redirect URLs` (allow list): debe incluir el origen desde donde se abre la app, por ejemplo:
-  - `https://santiagosanna25-cpu.github.io/*`
-  - `http://localhost:8000/**`, `http://127.0.0.1:8000/**`
+- `Site URL`: `https://santiagosanna25-cpu.github.io/lafabrica-gestion/` (ya configurada).
+- `Redirect URLs` (allow list): debe incluir el origen desde donde se abre la app; hoy tiene:
+  - `https://santiagosanna25-cpu.github.io/*` y las URLs exactas de `lafabrica-gestion`
+  - `http://localhost:8000/**`, `http://127.0.0.1:8000/**` (y variantes con `index.html`) para pruebas locales
+  - `http://localhost:8080/**`, `http://127.0.0.1:8080/**`
 
 La app pide el enlace con `emailRedirectTo = origin + pathname`, así que el origen completo tiene que estar permitido.
 
 ## Publicar en GitHub Pages
 
-1. Crear un repo (por ejemplo `lafabrica-gestion`) y subir este proyecto a la rama `main`.
-2. En GitHub: **Settings → Pages → Deploy from a branch → main / (root)**.
-3. La app queda en `https://santiagosanna25-cpu.github.io/<repo>/`. Los paths son relativos, así que funciona en cualquier subcarpeta.
-4. Agregar `https://santiagosanna25-cpu.github.io/<repo>/` (o `https://santiagosanna25-cpu.github.io/*`) a las Redirect URLs de Supabase Auth.
+Ya está publicado con **Settings → Pages → Deploy from a branch → main / (root)**. Para actualizar la app basta con `git push` a `main` (GitHub Pages redeploya solo en ~1 minuto). Los paths son relativos, así que funciona en cualquier subcarpeta.
+
+Para recrearlo desde cero: crear un repo, subir el proyecto a `main`, activar Pages desde la raíz y agregar `https://santiagosanna25-cpu.github.io/*` a las Redirect URLs de Supabase Auth.
 
 > GitHub Pages en repos privados requiere plan pago; en cuenta gratuita el repo debe ser público (el código y la publishable key son públicos; los datos siguen protegidos por RLS).
 
