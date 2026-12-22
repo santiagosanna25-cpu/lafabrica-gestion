@@ -82,17 +82,6 @@
 
         <!-- ============ PEDIDOS ============ -->
         <section id="view-pedidos" class="view">
-            <div class="hero">
-                <img src="assets/img/logo.png" alt="La Fábrica">
-                <div class="hero-content">
-                    <div class="brand">
-                        <h1>La Fábrica</h1>
-                        <p>Artesanales de calidad · De Familia Sanna</p>
-                    </div>
-                    <div class="brand-badge">🧀 Pedidos</div>
-                </div>
-            </div>
-
             <div class="pos-toolbar" id="posToolbar">
                 <div class="pos-toolbar-inner">
                     <div class="search">
@@ -230,40 +219,7 @@
                         <button class="btn small secondary" id="btnCompareProduction">📊 Comparar con pedidos</button>
                     </div>
                     <div id="prodLoadedList" class="empty">Elegí una fecha para ver la producción.</div>
-                </div>
-
-                <div class="card">
-                    <h3>➕ Agregar elaboración extra</h3>
-                    <p class="hint">Para productos que no salen de la calculadora (yogur, dulces, etc.).</p>
-                    <div class="field-row three">
-                        <div class="field">
-                            <label for="extraProduct">PRODUCTO</label>
-                            <select id="extraProduct"></select>
-                        </div>
-                        <div class="field">
-                            <label for="extraFlavor">SABOR</label>
-                            <select id="extraFlavor"></select>
-                        </div>
-                        <div class="field">
-                            <label for="extraQty">CANTIDAD</label>
-                            <input id="extraQty" type="number" min="0.01" step="0.01" value="1">
-                        </div>
-                    </div>
-                    <div class="field-row">
-                        <div class="field">
-                            <label for="extraUnit">UNIDAD</label>
-                            <select id="extraUnit">
-                                <option value="unidades">Unidades</option>
-                                <option value="kg">Kg</option>
-                                <option value="litros">Litros</option>
-                                <option value="bolsas">Bolsas</option>
-                                <option value="bandejas">Bandejas</option>
-                            </select>
-                        </div>
-                        <div class="field field-align-end">
-                            <button class="btn secondary" id="btnAddExtra" type="button">Agregar a producción</button>
-                        </div>
-                    </div>
+                    <button class="extra-open" id="btnOpenExtra" type="button">➕ Agregar elaboración extra</button>
                 </div>
             </div>
         </section>
@@ -524,6 +480,38 @@
 
 <!-- ================= HOJAS (SHEETS) ================= -->
 <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+<!-- Elaboración extra -->
+<div class="sheet" id="extraSheet">
+    <div class="drawer-head">
+        <h2>➕ Elaboración extra</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <p class="hint" style="margin-bottom:13px">Para lo que no sale de la calculadora: yogur, dulces, etc.</p>
+        <div class="field">
+            <label for="extraProduct">PRODUCTO</label>
+            <select id="extraProduct"></select>
+        </div>
+        <div class="field hidden" id="extraFlavorField">
+            <div class="form-label">SABOR</div>
+            <div class="pick-chips" id="extraFlavor"></div>
+        </div>
+        <div class="field">
+            <label for="extraQty">CANTIDAD</label>
+            <div class="extra-qty-row">
+                <button class="qty-btn" type="button" id="extraQtyMinus" aria-label="Restar">−</button>
+                <input class="qty-input extra-qty-input" id="extraQty" type="number" min="0.01" step="0.01" value="1" inputmode="decimal">
+                <button class="qty-btn" type="button" id="extraQtyPlus" aria-label="Sumar">+</button>
+            </div>
+        </div>
+        <div class="field">
+            <div class="form-label">UNIDAD</div>
+            <div class="pick-chips" id="extraUnit"></div>
+        </div>
+        <button class="btn gold wide" id="btnAddExtra" type="button">Agregar a producción</button>
+    </div>
+</div>
 
 <!-- Sabores -->
 <div class="sheet" id="flavorsSheet">

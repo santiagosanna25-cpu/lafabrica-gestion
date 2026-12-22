@@ -21,7 +21,7 @@ App web para **La Fábrica (Familia Sanna)**: toma de pedidos al estilo de `lafa
 | --- | --- |
 | **Pedidos** | Catálogo con fotos, buscador, filtros por categoría, steppers ±, +10, kg, hoja de sabores, carrito con precio editable, notas, cliente existente/nuevo, **Guardar pedido**, **WhatsApp**, **Copiar**, **Imprimir ticket** (80 mm), **Pegar pedido** de WhatsApp y **Pegar e imprimir**. |
 | **Guardados** | Pedidos guardados con filtros por estado, búsqueda, cambio de estado, edición (vuelve al carrito conservando número de pedido), WhatsApp, ticket y eliminar. |
-| **Producción** | Calculadora por fecha (tachos × 15 quesos chicos, chicos/medianos/grandes/barras por sabor), notas del día, guardado por fecha, elaboraciones manuales extra, checklist "Hecho", impresión y comparación contra pedidos pendientes. |
+| **Producción** | Calculadora por fecha (tachos × 15 quesos chicos, chicos/medianos/grandes/barras por sabor), notas del día, guardado por fecha, elaboraciones extra (yogur, dulces, etc.) desde el botón "Agregar elaboración extra" en Producción cargada, checklist "Hecho", impresión y comparación contra pedidos pendientes. |
 | **Clientes** | Alta, edición, activar/desactivar y eliminar clientes (solo admin elimina). |
 | **Historial** | Búsqueda de pedidos por fecha/cliente/estado y **reporte de ventas** de pedidos entregados por rango de fechas, cliente y producto. |
 | **Catálogo** (admin) | Alta/edición/ocultar de productos (precio, unidad, categoría, sabores, imagen), categorías y sabores. |

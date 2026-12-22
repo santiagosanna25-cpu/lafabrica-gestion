@@ -115,6 +115,8 @@
         prodDate: todayISO(),
         prodDay: null,
         prodItems: [],
+        extraFlavor: '',
+        extraUnit: 'unidades',
 
         milkDairies: [],
         milkEntries: [],
@@ -2466,19 +2468,36 @@
         return data;
     }
 
-    function populateExtraFlavorSelect() {
-        const sel = $('extraFlavor');
-        if (!sel) return;
+    const EXTRA_UNITS = [['unidades', 'Unidades'], ['kg', 'Kg'], ['litros', 'Litros'], ['bolsas', 'Bolsas'], ['bandejas', 'Bandejas']];
+
+    function renderExtraFlavorChips() {
+        const box = $('extraFlavor');
+        const field = $('extraFlavorField');
+        if (!box || !field) return;
         const p = productById($('extraProduct').value);
-        if (!p || !p.has_flavors) {
-            sel.innerHTML = '<option value="">Sin sabor</option>';
-            sel.disabled = true;
+        const flavs = activeFlavors();
+        if (!p || !p.has_flavors || !flavs.length) {
+            field.classList.add('hidden');
+            box.innerHTML = '';
+            state.extraFlavor = '';
             return;
         }
-        const flavs = activeFlavors();
-        sel.disabled = false;
-        sel.innerHTML = flavs.map(f => `<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('');
-        if (flavs.some(f => f.name === 'Natural')) sel.value = 'Natural';
+        if (!flavs.some(f => f.name === state.extraFlavor)) {
+            state.extraFlavor = flavs.some(f => f.name === 'Natural') ? 'Natural' : flavs[0].name;
+        }
+        field.classList.remove('hidden');
+        box.innerHTML = flavs.map(f =>
+            `<button type="button" class="pick-chip ${f.name === state.extraFlavor ? 'active' : ''}" data-extra-flavor="${esc(f.name)}">${esc(f.name)}</button>`
+        ).join('');
+    }
+
+    function renderExtraUnitChips() {
+        const box = $('extraUnit');
+        if (!box) return;
+        if (!EXTRA_UNITS.some(u => u[0] === state.extraUnit)) state.extraUnit = 'unidades';
+        box.innerHTML = EXTRA_UNITS.map(([value, label]) =>
+            `<button type="button" class="pick-chip ${value === state.extraUnit ? 'active' : ''}" data-extra-unit="${value}">${label}</button>`
+        ).join('');
     }
 
     function populateExtraProductSelect() {
@@ -2489,17 +2508,32 @@
         sel.innerHTML = `<option value="">Elegí un producto…</option>` +
             prods.map(p => `<option value="${esc(p.id)}">${esc(p.name)}${isKiloProduct(p) ? ' (kg)' : ''}</option>`).join('');
         if (current && prods.some(p => p.id === current)) sel.value = current;
-        populateExtraFlavorSelect();
+        renderExtraFlavorChips();
+        renderExtraUnitChips();
     }
 
     function handleExtraProductChange() {
         const p = productById($('extraProduct').value);
-        populateExtraFlavorSelect();
-        if (!p) return;
-        const map = { kg: 'kg', litro: 'litros', bolsa: 'bolsas', bandeja: 'bandejas', unidad: 'unidades' };
-        const unitSel = $('extraUnit');
-        const target = map[String(p.unit || 'unidad').toLowerCase()] || 'unidades';
-        if (Array.from(unitSel.options).some(o => o.value === target)) unitSel.value = target;
+        if (p) {
+            const map = { kg: 'kg', litro: 'litros', bolsa: 'bolsas', bandeja: 'bandejas', unidad: 'unidades' };
+            state.extraUnit = map[String(p.unit || 'unidad').toLowerCase()] || 'unidades';
+        }
+        renderExtraFlavorChips();
+        renderExtraUnitChips();
+    }
+
+    function openExtraSheet() {
+        populateExtraProductSelect();
+        openSheet('extraSheet');
+    }
+
+    function stepExtraQty(delta) {
+        const inp = $('extraQty');
+        if (!inp) return;
+        const cur = Number(String(inp.value).replace(',', '.'));
+        const base = isFinite(cur) && cur > 0 ? cur : 0;
+        const next = Math.round((base + delta) * 100) / 100;
+        inp.value = next < 0.01 ? 0.01 : next;
     }
 
     async function addExtraProduction() {
@@ -2509,10 +2543,10 @@
         if (!isFinite(qty) || qty <= 0) { toast('Ingresá una cantidad válida.', 'err'); return; }
         let flavor = null;
         if (p.has_flavors) {
-            flavor = $('extraFlavor').value || '';
+            flavor = state.extraFlavor || '';
             if (!flavor) { toast('Elegí un sabor.', 'err'); return; }
         }
-        const unit = $('extraUnit').value || 'unidades';
+        const unit = state.extraUnit || 'unidades';
         const btn = $('btnAddExtra');
         const prev = btn.textContent;
         btn.disabled = true;
@@ -2534,6 +2568,7 @@
             await refreshProdItemsOnly();
             $('extraQty').value = '1';
             updateProdDateLabel();
+            closeSheets();
             toast('Elaboración agregada ✅', 'ok');
         } catch (e) {
             console.error(e);
@@ -3107,8 +3142,23 @@
         $('btnPrintProduction').addEventListener('click', printProduction);
         $('btnClearProduction').addEventListener('click', clearProductionInputs);
         $('btnCompareProduction').addEventListener('click', () => safe(handleCompareProduction()));
+        $('btnOpenExtra').addEventListener('click', openExtraSheet);
         $('btnAddExtra').addEventListener('click', () => safe(addExtraProduction()));
         $('extraProduct').addEventListener('change', handleExtraProductChange);
+        $('extraFlavor').addEventListener('click', e => {
+            const b = e.target.closest('[data-extra-flavor]');
+            if (!b) return;
+            state.extraFlavor = b.dataset.extraFlavor;
+            renderExtraFlavorChips();
+        });
+        $('extraUnit').addEventListener('click', e => {
+            const b = e.target.closest('[data-extra-unit]');
+            if (!b) return;
+            state.extraUnit = b.dataset.extraUnit;
+            renderExtraUnitChips();
+        });
+        $('extraQtyMinus').addEventListener('click', () => stepExtraQty(-1));
+        $('extraQtyPlus').addEventListener('click', () => stepExtraQty(1));
         $('prodLoadedList').addEventListener('change', e => {
             const cb = e.target.closest('[data-prod-done]');
             if (!cb) return;
