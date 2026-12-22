@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0d0e">
+<title>La Fábrica · Pedidos y Gestión</title>
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ================= CARGA INICIAL ================= -->
+<div id="boot" class="boot">
+    <img src="assets/img/logo.png" alt="La Fábrica" class="boot-logo">
+    <div class="boot-text">Cargando…</div>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<section id="loginScreen" class="login-screen hidden">
+    <div class="login-card">
+        <img src="assets/img/logo.png" alt="La Fábrica" class="login-logo">
+        <div class="eyebrow">Acceso privado</div>
+        <h1>Entrar a La Fábrica</h1>
+        <p class="muted">Ingresá el correo con el que te invitaron. Te enviamos un enlace seguro para iniciar sesión.</p>
+        <form id="loginForm" novalidate>
+            <div class="field">
+                <label for="loginEmail">CORREO ELECTRÓNICO</label>
+                <input id="loginEmail" type="email" autocomplete="email" placeholder="nombre@correo.com" required>
+            </div>
+            <button class="btn gold wide" id="btnSendLink" type="submit">Enviar enlace de acceso</button>
+        </form>
+        <div id="loginMsg" class="form-msg"></div>
+        <p class="login-foot">¿No tenés acceso? Pedile al administrador que te habilite.</p>
+    </div>
+</section>
+
+<!-- ================= SIN ACCESO ================= -->
+<section id="noAccessScreen" class="login-screen hidden">
+    <div class="login-card">
+        <img src="assets/img/logo.png" alt="La Fábrica" class="login-logo">
+        <div class="eyebrow">Acceso pendiente</div>
+        <h1>Tu usuario todavía no está habilitado</h1>
+        <p class="muted" id="noAccessText"></p>
+        <div class="btn-row">
+            <button class="btn secondary" id="btnRetryAccess">Reintentar</button>
+            <button class="btn gold" id="btnNoAccessLogout">Cerrar sesión</button>
+        </div>
+    </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+    <header class="appbar" id="appbar">
+        <div class="appbar-inner">
+            <div class="appbar-brand">
+                <img src="assets/img/logo.png" alt="La Fábrica" class="appbar-logo">
+                <div>
+                    <strong>La Fábrica</strong>
+                    <span>Pedidos y gestión</span>
+                </div>
+            </div>
+            <div class="appbar-actions">
+                <span id="roleBadge" class="role">FAMILIA</span>
+                <span id="userEmail" class="appbar-email"></span>
+                <button class="icon-btn" id="btnLogout" title="Cerrar sesión" aria-label="Cerrar sesión">⎋</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tabs" id="mainNav" aria-label="Secciones">
+        <button class="tab active" data-view="pedidos">🛒 Pedidos</button>
+        <button class="tab" data-view="guardados">📋 Guardados</button>
+        <button class="tab" data-view="produccion">🏭 Producción</button>
+        <button class="tab" data-view="clientes">👥 Clientes</button>
+        <button class="tab" data-view="historial">📊 Historial</button>
+        <button class="tab admin-only" data-view="catalogo">📦 Catálogo</button>
+        <button class="tab" data-view="leche">🥛 Leche</button>
+        <button class="tab admin-only" data-view="admin">🔐 Admin</button>
+    </nav>
+
+    <main id="views">
+
+        <!-- ============ PEDIDOS ============ -->
+        <section id="view-pedidos" class="view">
+            <div class="hero">
+                <img src="assets/img/logo.png" alt="La Fábrica">
+                <div class="hero-content">
+                    <div class="brand">
+                        <h1>La Fábrica</h1>
+                        <p>Artesanales de calidad · De Familia Sanna</p>
+                    </div>
+                    <div class="brand-badge">🧀 Pedidos</div>
+                </div>
+            </div>
+
+            <div class="pos-toolbar" id="posToolbar">
+                <div class="pos-toolbar-inner">
+                    <div class="search">
+                        <span>⌕</span>
+                        <input id="posSearch" type="search" placeholder="Buscar productos..." autocomplete="off">
+                    </div>
+                    <button class="cart-top" id="posCartBtn" aria-label="Ver carrito">🛒 <span class="cart-badge" id="cartCount">0</span></button>
+                </div>
+            </div>
+
+            <div class="pos-quick" id="posQuick">
+                <button class="quick-btn" id="btnPaste">📋 Pegar pedido</button>
+                <button class="quick-btn" id="btnPastePrint">🖨️ Pegar e imprimir</button>
+                <button class="quick-btn danger hidden" id="btnCancelEdit">✖ Cancelar edición</button>
+            </div>
+
+            <div class="edit-banner hidden" id="editBanner"></div>
+
+            <div class="categories" id="posCategories"></div>
+            <main class="container pos-container" id="posProducts"></main>
+            <div class="empty" id="posEmpty">
+                <div class="emoji">🔎</div>
+                <div>No encontramos ese producto.</div>
+            </div>
+
+            <div class="bottom-cart">
+                <div class="bar">
+                    <div class="cart-summary">
+                        <small id="bottomItems">0 productos</small>
+                        <strong>$<span id="bottomTotal">0</span></strong>
+                    </div>
+                    <button class="open-cart" id="btnOpenCart">Ver carrito →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ GUARDADOS ============ -->
+        <section id="view-guardados" class="view hidden">
+            <div class="container">
+                <div class="view-head">
+                    <div>
+                        <div class="eyebrow">Ventas y encargos</div>
+                        <h2>Pedidos guardados</h2>
+                    </div>
+                    <button class="btn secondary small" id="btnReloadOrders">↻ Actualizar</button>
+                </div>
+                <div class="toolbar">
+                    <div class="search">
+                        <span>⌕</span>
+                        <input id="ordersSearch" type="search" placeholder="Buscar número o cliente..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="chips" id="ordersStatusChips"></div>
+                <div id="ordersSummary" class="summary-line"></div>
+                <div id="ordersList" class="stack"></div>
+            </div>
+        </section>
+
+        <!-- ============ PRODUCCIÓN ============ -->
+        <section id="view-produccion" class="view hidden">
+            <div class="prod-wrap">
+                <div class="prod-head">
+                    <h2 class="ptitulo">🏭 Producción del día</h2>
+                    <div class="prod-date">
+                        <label for="prodDate">Fecha</label>
+                        <input type="date" id="prodDate">
+                    </div>
+                </div>
+                <p class="psub" id="prodDateLabel"></p>
+
+                <div class="card">
+                    <h3>Tachos</h3>
+                    <div class="prow">
+                        <div class="lbl">Cantidad de tachos<small>Cada tacho = 15 quesos chicos</small></div>
+                        <div class="pctl" id="ctl-tachos"></div>
+                    </div>
+                    <div class="big"><span>Quesos chicos que saldrán</span><strong id="pDisponibles">0</strong></div>
+                </div>
+
+                <div class="card">
+                    <h3>Quesos chicos por sabor</h3>
+                    <div id="pSabores"></div>
+                    <div class="big"><span>Total chicos a hacer</span><strong id="pTotalChicos">0</strong></div>
+                </div>
+
+                <div class="card">
+                    <h3>Quesos grandes por sabor</h3>
+                    <p class="psub-inline">1 grande = 2 chicos</p>
+                    <div id="pGrandes"></div>
+                    <div class="big"><span>Total grandes</span><strong id="pTotalGrandes">0</strong></div>
+                </div>
+
+                <div class="card">
+                    <h3>Medianos por sabor</h3>
+                    <p class="psub-inline">1 mediano = 1 chico</p>
+                    <div id="pMedianos"></div>
+                    <div class="big"><span>Total medianos</span><strong id="pTotalMedianos">0</strong></div>
+                </div>
+
+                <div class="card">
+                    <h3>Barras por sabor</h3>
+                    <p class="psub-inline">1 barra = 10 chicos</p>
+                    <div id="pBarras"></div>
+                    <div class="big"><span>Total barras</span><strong id="pTotalBarras">0</strong></div>
+                </div>
+
+                <div class="card">
+                    <h3>Resta</h3>
+                    <div class="calc">
+                        <div><span>Quesos chicos que saldrán</span><b id="c-disp">0</b></div>
+                        <div><span>− Chicos por sabor</span><b id="c-chicos">0</b></div>
+                        <div><span>− Chicos usados en grandes</span><b id="c-grandes">0</b></div>
+                        <div><span>− Chicos usados en medianos</span><b id="c-medianos">0</b></div>
+                        <div><span>− Chicos usados en barras</span><b id="c-barras">0</b></div>
+                    </div>
+                    <div class="res ok" id="pResultado"></div>
+                </div>
+
+                <div class="field">
+                    <label for="prodNotes">NOTAS DEL DÍA</label>
+                    <textarea id="prodNotes" rows="2" placeholder="Observaciones de producción..."></textarea>
+                </div>
+
+                <div class="prod-actions">
+                    <button class="btn gold wide" id="btnSaveProduction">💾 Guardar producción</button>
+                    <div class="btn-row">
+                        <button class="btn light" id="btnPrintProduction">🖨️ Imprimir</button>
+                        <button class="btn secondary" id="btnClearProduction">🧹 Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="card prod-loaded">
+                    <div class="sectionhead">
+                        <h3>Producción cargada</h3>
+                        <button class="btn small secondary" id="btnCompareProduction">📊 Comparar con pedidos</button>
+                    </div>
+                    <div id="prodLoadedList" class="empty">Elegí una fecha para ver la producción.</div>
+                </div>
+
+                <div class="card">
+                    <h3>➕ Agregar elaboración extra</h3>
+                    <p class="hint">Para productos que no salen de la calculadora (yogur, dulces, etc.).</p>
+                    <div class="field-row three">
+                        <div class="field">
+                            <label for="extraProduct">PRODUCTO</label>
+                            <select id="extraProduct"></select>
+                        </div>
+                        <div class="field">
+                            <label for="extraFlavor">SABOR</label>
+                            <select id="extraFlavor"></select>
+                        </div>
+                        <div class="field">
+                            <label for="extraQty">CANTIDAD</label>
+                            <input id="extraQty" type="number" min="0.01" step="0.01" value="1">
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="extraUnit">UNIDAD</label>
+                            <select id="extraUnit">
+                                <option value="unidades">Unidades</option>
+                                <option value="kg">Kg</option>
+                                <option value="litros">Litros</option>
+                                <option value="bolsas">Bolsas</option>
+                                <option value="bandejas">Bandejas</option>
+                            </select>
+                        </div>
+                        <div class="field field-align-end">
+                            <button class="btn secondary" id="btnAddExtra" type="button">Agregar a producción</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ CLIENTES ============ -->
+        <section id="view-clientes" class="view hidden">
+            <div class="container">
+                <div class="view-head">
+                    <div>
+                        <div class="eyebrow">Agenda</div>
+                        <h2>Clientes</h2>
+                    </div>
+                    <button class="btn gold" id="btnNewCustomer">＋ Nuevo cliente</button>
+                </div>
+                <div class="toolbar">
+                    <div class="search">
+                        <span>⌕</span>
+                        <input id="customersSearch" type="search" placeholder="Buscar por nombre o teléfono..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="chips" id="customersFilterChips">
+                    <button class="chip active" data-customer-filter="active">Activos</button>
+                    <button class="chip" data-customer-filter="all">Todos</button>
+                    <button class="chip" data-customer-filter="inactive">Inactivos</button>
+                </div>
+                <div id="customersList" class="stack"></div>
+            </div>
+        </section>
+
+        <!-- ============ HISTORIAL ============ -->
+        <section id="view-historial" class="view hidden">
+            <div class="container">
+                <div class="view-head">
+                    <div>
+                        <div class="eyebrow">Consultas y reportes</div>
+                        <h2>Historial</h2>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="field-row two">
+                        <div class="field">
+                            <label for="historyFrom">DESDE</label>
+                            <input type="date" id="historyFrom">
+                        </div>
+                        <div class="field">
+                            <label for="historyTo">HASTA</label>
+                            <input type="date" id="historyTo">
+                        </div>
+                    </div>
+                    <div class="field-row two">
+                        <div class="field">
+                            <label for="historyCustomer">CLIENTE</label>
+                            <select id="historyCustomer"><option value="">Todos los clientes</option></select>
+                        </div>
+                        <div class="field">
+                            <label for="historyStatus">ESTADO</label>
+                            <select id="historyStatus">
+                                <option value="">Todos</option>
+                                <option value="pendiente">Pendiente</option>
+                                <option value="confirmado">Confirmado</option>
+                                <option value="en_preparacion">En preparación</option>
+                                <option value="listo">Listo</option>
+                                <option value="entregado">Entregado</option>
+                                <option value="cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn gold" id="btnRunHistory">Buscar pedidos</button>
+                        <button class="btn secondary" id="btnRunSales">📊 Reporte de ventas entregadas</button>
+                    </div>
+                </div>
+                <div id="historyResult"></div>
+                <div id="salesResult"></div>
+            </div>
+        </section>
+
+        <!-- ============ CATÁLOGO ============ -->
+        <section id="view-catalogo" class="view hidden">
+            <div class="container">
+                <div class="view-head">
+                    <div>
+                        <div class="eyebrow">Solo administrador</div>
+                        <h2>Catálogo y precios</h2>
+                        <p class="hint">Los cambios se guardan en Supabase y se usan al instante en Pedidos.</p>
+                    </div>
+                    <button class="btn gold" id="btnNewProduct">＋ Nuevo producto</button>
+                </div>
+                <div class="toolbar">
+                    <div class="search">
+                        <span>⌕</span>
+                        <input id="catalogSearch" type="search" placeholder="Buscar producto..." autocomplete="off">
+                    </div>
+                    <select id="catalogFilter" class="select-inline">
+                        <option value="active">Activos</option>
+                        <option value="all">Todos</option>
+                        <option value="inactive">Inactivos</option>
+                    </select>
+                </div>
+                <div id="catalogList" class="stack"></div>
+
+                <div class="grid2" style="margin-top:16px">
+                    <div class="card">
+                        <h3>Categorías</h3>
+                        <div class="inline-add">
+                            <input id="newCategoryName" type="text" placeholder="Nueva categoría" maxlength="40">
+                            <button class="btn small gold" id="btnAddCategory" type="button">Agregar</button>
+                        </div>
+                        <div id="catalogCategories" class="taglist"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Sabores</h3>
+                        <div class="inline-add">
+                            <input id="newFlavorName" type="text" placeholder="Nuevo sabor" maxlength="40">
+                            <button class="btn small gold" id="btnAddFlavor" type="button">Agregar</button>
+                        </div>
+                        <div id="catalogFlavors" class="taglist"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ LECHE ============ -->
+        <section id="view-leche" class="view hidden">
+            <div class="container">
+                <div class="view-head">
+                    <div>
+                        <div class="eyebrow">Recepción de leche</div>
+                        <h2>Litros buscados</h2>
+                    </div>
+                    <span class="pill warn">Control diario · 12:00</span>
+                </div>
+                <div class="grid2">
+                    <div class="card">
+                        <h3>Anotar viaje</h3>
+                        <form id="milkForm" novalidate>
+                            <div class="field-row two">
+                                <div class="field">
+                                    <label for="milkDairy">TAMBO *</label>
+                                    <select id="milkDairy" required></select>
+                                </div>
+                                <div class="field">
+                                    <label for="milkLiters">LITROS BUSCADOS *</label>
+                                    <input id="milkLiters" type="number" min="0.01" step="0.01" required placeholder="Ej: 3500">
+                                </div>
+                            </div>
+                            <div class="field-row two">
+                                <div class="field">
+                                    <label for="milkDate">FECHA DEL VIAJE</label>
+                                    <input id="milkDate" type="date" required>
+                                </div>
+                                <div class="field">
+                                    <label for="milkReceipt">REMITO (JPG, PNG o PDF ? opcional)</label>
+                                    <input id="milkReceipt" type="file" accept="image/*,application/pdf" capture="environment">
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="milkNotes">OBSERVACIONES</label>
+                                <textarea id="milkNotes" rows="2" placeholder="N° de remito, chofer u otros datos..."></textarea>
+                            </div>
+                            <button class="btn gold wide" id="btnSaveMilk" type="submit">Guardar litros</button>
+                        </form>
+                        <div class="inline-add" style="margin-top:14px">
+                            <input id="newDairyName" type="text" placeholder="Agregar tambo nuevo..." maxlength="60">
+                            <button class="btn small secondary" id="btnAddDairy" type="button">＋ Tambo</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Resumen del día</h3>
+                        <div class="field">
+                            <label for="milkFilterDate">CONSULTAR FECHA</label>
+                            <input id="milkFilterDate" type="date">
+                        </div>
+                        <div class="big"><span>Litros registrados</span><strong id="milkTotal">0</strong></div>
+                        <div id="milkByDairy" class="mini-list" style="margin-top:12px"></div>
+                    </div>
+                </div>
+                <div class="card" style="margin-top:14px">
+                    <div class="sectionhead">
+                        <h3>Registros de leche</h3>
+                        <button class="btn small secondary" id="btnRefreshMilk">↻ Actualizar</button>
+                    </div>
+                    <div id="milkEntries"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ ADMIN ============ -->
+        <section id="view-admin" class="view hidden">
+            <div class="container">
+                <div class="view-head">
+                    <div>
+                        <div class="eyebrow">Solo administrador</div>
+                        <h2>Administración de accesos</h2>
+                    </div>
+                    <button class="btn small secondary" id="btnReloadUsers">↻ Actualizar</button>
+                </div>
+                <div class="noticebox">Para habilitar a alguien de la familia, primero esa persona debe iniciar sesión con su correo. Después aparece acá y le podés dar acceso como <b>Familia</b>.</div>
+                <div id="usersList" class="stack" style="margin-top:12px"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="appfoot">La Fábrica · Gestión interna · De Familia Sanna</footer>
+</div>
+
+<!-- ================= CARRITO (DRAWER) ================= -->
+<div class="drawer-backdrop" id="cartBackdrop"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Tu pedido">
+    <div class="drawer-head">
+        <h2>🛒 Tu pedido</h2>
+        <button class="close-btn" id="btnCloseCart" aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <div class="field">
+            <label for="cartCustomer">CLIENTE</label>
+            <div class="input-with-btn">
+                <input id="cartCustomer" type="text" list="customersDatalist" placeholder="Ej: Juan Pérez" autocomplete="off">
+                <button type="button" class="mini-action" id="btnPickCustomer" title="Elegir cliente de la lista">👥</button>
+            </div>
+            <datalist id="customersDatalist"></datalist>
+            <div class="hint" id="cartCustomerHint">Si escribís un cliente nuevo, se crea automáticamente al guardar.</div>
+        </div>
+        <div class="field-row two">
+            <div class="field">
+                <label for="cartPhone">TELÉFONO (opcional)</label>
+                <input id="cartPhone" type="tel" placeholder="381..." autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="cartDelivery">ENTREGA (opcional)</label>
+                <input id="cartDelivery" type="date">
+            </div>
+        </div>
+
+        <div class="cart-list" id="cartList"></div>
+
+        <div class="cart-totals">
+            <div class="total-row">
+                <span>Total del pedido</span>
+                <strong>$<span id="drawerTotal">0</span></strong>
+            </div>
+        </div>
+
+        <div class="field" style="margin-top:12px">
+            <label for="cartNotes">NOTAS DEL PEDIDO</label>
+            <textarea id="cartNotes" rows="2" placeholder="Ej: feteado, sin sal, retirar por el local..."></textarea>
+        </div>
+
+        <button class="action primary wide" id="btnSaveOrder">💾 Guardar pedido</button>
+        <div class="drawer-actions three">
+            <button class="action wa" id="btnWhatsapp">📱 WhatsApp</button>
+            <button class="action copy" id="btnCopy">📋 Copiar</button>
+            <button class="action print" id="btnPrint">🖨️ Imprimir</button>
+        </div>
+        <button class="clear" id="btnEmptyCart">Vaciar carrito</button>
+    </div>
+</aside>
+
+<!-- ================= HOJAS (SHEETS) ================= -->
+<div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+<!-- Sabores -->
+<div class="sheet" id="flavorsSheet">
+    <div class="drawer-head">
+        <h2 id="flavorsTitle">Sabores</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body" id="flavorsBody"></div>
+</div>
+
+<!-- Pegar pedido de WhatsApp -->
+<div class="sheet" id="pasteSheet">
+    <div class="drawer-head">
+        <h2>📋 Pegar pedido de WhatsApp</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <div class="field">
+            <label for="pasteText">PEGÁ ACÁ EL PEDIDO</label>
+            <textarea id="pasteText" rows="8" placeholder="🧀 *PEDIDO - LA FÁBRICA*&#10;👤 Cliente: Amaya&#10;• Criollitos - Natural x6 — 4.900 c/u — Subtotal: 29.400"></textarea>
+        </div>
+        <div class="paste-tools">
+            <button type="button" class="pegar-btn" id="btnPasteFromClipboard">📋 Pegar del portapapeles</button>
+            <button type="button" class="pegar-btn" id="btnPasteClear">🧹 Limpiar</button>
+        </div>
+        <div id="pastePreview"></div>
+        <div class="btn-row" style="margin-top:12px">
+            <button class="btn secondary" id="btnPasteToCart" disabled>🛒 Cargar al carrito</button>
+            <button class="btn gold" id="btnPasteSavePrint" disabled>🖨️ Guardar e imprimir</button>
+        </div>
+        <div id="pasteMsg" class="form-msg"></div>
+    </div>
+</div>
+
+<!-- Elegir cliente -->
+<div class="sheet" id="customerPickerSheet">
+    <div class="drawer-head">
+        <h2>👥 Elegir cliente</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <div class="search">
+            <span>⌕</span>
+            <input id="customerPickerSearch" type="search" placeholder="Buscar cliente..." autocomplete="off">
+        </div>
+        <div id="customerPickerList" class="mini-list"></div>
+    </div>
+</div>
+
+<!-- Cliente (alta / edición) -->
+<div class="sheet" id="customerSheet">
+    <div class="drawer-head">
+        <h2 id="customerFormTitle">Agregar cliente</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <form id="customerForm" novalidate>
+            <input type="hidden" id="customerId">
+            <div class="field">
+                <label for="customerName">NOMBRE *</label>
+                <input id="customerName" type="text" maxlength="120" required>
+            </div>
+            <div class="field-row two">
+                <div class="field">
+                    <label for="customerPhone">TELÉFONO</label>
+                    <input id="customerPhone" type="tel" maxlength="40">
+                </div>
+                <div class="field">
+                    <label for="customerAddress">DIRECCIÓN</label>
+                    <input id="customerAddress" type="text" maxlength="160">
+                </div>
+            </div>
+            <div class="field">
+                <label for="customerNotes">NOTAS</label>
+                <textarea id="customerNotes" rows="2" maxlength="300"></textarea>
+            </div>
+            <button class="btn gold wide" id="btnSaveCustomer" type="submit">Guardar cliente</button>
+            <div id="customerFormMsg" class="form-msg"></div>
+        </form>
+    </div>
+</div>
+
+<!-- Producto (alta / edición) -->
+<div class="sheet" id="productSheet">
+    <div class="drawer-head">
+        <h2 id="productFormTitle">Agregar producto</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <form id="productForm" novalidate>
+            <input type="hidden" id="productId">
+            <div class="field">
+                <label for="productName">NOMBRE *</label>
+                <input id="productName" type="text" maxlength="100" required>
+            </div>
+            <div class="field-row two">
+                <div class="field">
+                    <label for="productCategory">CATEGORÍA *</label>
+                    <select id="productCategory"></select>
+                </div>
+                <div class="field">
+                    <label for="productPrice">PRECIO</label>
+                    <input id="productPrice" type="number" min="0" step="0.01" placeholder="0">
+                </div>
+            </div>
+            <div class="field-row two">
+                <div class="field">
+                    <label for="productUnit">UNIDAD</label>
+                    <select id="productUnit">
+                        <option value="unidad">Unidad</option>
+                        <option value="kg">Kg (precio por kilo)</option>
+                        <option value="bolsa">Bolsa</option>
+                        <option value="bandeja">Bandeja</option>
+                        <option value="litro">Litro</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="productImage">IMAGEN (archivo en assets/img)</label>
+                    <input id="productImage" type="text" maxlength="80" placeholder="ej: criollitos.jpg">
+                </div>
+            </div>
+            <label class="checkboxline">
+                <input id="productHasFlavors" type="checkbox"> Permite elegir sabores
+            </label>
+            <button class="btn gold wide" id="btnSaveProduct" type="submit">Guardar producto</button>
+            <div id="productFormMsg" class="form-msg"></div>
+        </form>
+    </div>
+</div>
+
+<!-- Comparación producción vs pedidos -->
+<div class="sheet" id="compareSheet">
+    <div class="drawer-head">
+        <h2>📊 Producción vs pedidos</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body" id="compareBody"></div>
+</div>
+
+<!-- Pedido guardado -->
+<div class="sheet" id="savedSheet">
+    <div class="drawer-head">
+        <h2 id="savedTitle">Pedido guardado</h2>
+        <button class="close-btn" data-close-sheet aria-label="Cerrar">×</button>
+    </div>
+    <div class="drawer-body">
+        <div class="saved-msg" id="savedMsg"></div>
+        <div class="saved-actions">
+            <button class="action print" id="savedPrint">🖨️ Imprimir ticket</button>
+            <button class="action wa" id="savedWa">📱 WhatsApp</button>
+            <button class="action secondary-action" id="savedViewOrders">📋 Ver pedidos</button>
+            <button class="action primary" id="savedClose">Seguir tomando pedidos</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="print-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

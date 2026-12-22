@@ -1,0 +1,465 @@
+{
+    "exported_at":  "2026-12-22T18:08:55.2579638-03:00",
+    "project":  "clwqnrhupatfgullmzwv",
+    "categories":  [
+                       {
+                           "id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                           "name":  "Quesos",
+                           "sort":  1,
+                           "active":  true
+                       },
+                       {
+                           "id":  "a71ac5ae-24e8-409a-a563-32518e06319f",
+                           "name":  "Quesillos",
+                           "sort":  2,
+                           "active":  true
+                       },
+                       {
+                           "id":  "a990eaff-20c3-46ee-a8fc-1f3085ebdb0f",
+                           "name":  "Salames",
+                           "sort":  3,
+                           "active":  true
+                       },
+                       {
+                           "id":  "1828a2ae-c3ac-4fbd-ab40-1773a636a333",
+                           "name":  "Dulces",
+                           "sort":  4,
+                           "active":  true
+                       },
+                       {
+                           "id":  "f5944d8e-7d8b-489d-9874-491b8c74dc0d",
+                           "name":  "Otros productos",
+                           "sort":  5,
+                           "active":  true
+                       },
+                       {
+                           "id":  "2ebcf4da-8390-494c-8951-08384f127519",
+                           "name":  "Nada",
+                           "sort":  6,
+                           "active":  true
+                       }
+                   ],
+    "products":  [
+                     {
+                         "id":  "3091a48e-2636-4cd3-8ae8-cc4abd231649",
+                         "name":  "Criollitos",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  4800,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "6d347231-822e-4d62-b73c-a9b84451c5f0",
+                         "name":  "Al vacÃ­o",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  5000,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "5c929dc7-b78f-4c08-8175-6106e8d0e86c",
+                         "name":  "Queso criollo",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  8300,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "67edd651-1884-429c-9380-6fdd728d5076",
+                         "name":  "Queso criollo grande",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  8800,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "dcd5611f-4e80-4317-a6e2-8ef2c1a54387",
+                         "name":  "Medianos",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  5800,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "ceff19ec-af3e-486d-b4ae-0e3cda80af6a",
+                         "name":  "CÃ¡scara roja",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  8500,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "a4123f78-c6b9-4595-8de8-9cd488889391",
+                         "name":  "Holanda",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  8500,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "b4e112a0-f218-430b-b69e-9d4f52cbf906",
+                         "name":  "Semiduro",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  9000,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "46868103-d01a-4202-b9cd-d2c5cda3b1e6",
+                         "name":  "Barra",
+                         "category_id":  "c58c2e62-6252-486d-9361-caa69f2b96d1",
+                         "price":  10000,
+                         "unit":  "unidad",
+                         "has_flavors":  true,
+                         "active":  true
+                     },
+                     {
+                         "id":  "f2644a70-8618-4c2d-b7a4-cb5a6cf50033",
+                         "name":  "Quesillos postre",
+                         "category_id":  "a71ac5ae-24e8-409a-a563-32518e06319f",
+                         "price":  19000,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "322c90b4-d453-46a1-aaad-cbd9f2f25b0f",
+                         "name":  "Salames",
+                         "category_id":  "a990eaff-20c3-46ee-a8fc-1f3085ebdb0f",
+                         "price":  17500,
+                         "unit":  "kg",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "71b6eee5-60ca-4b6d-adbe-794a08894894",
+                         "name":  "Provoletas",
+                         "category_id":  "f5944d8e-7d8b-489d-9874-491b8c74dc0d",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "5d0606a7-4325-4e6d-b572-2226a4024a5b",
+                         "name":  "Rollitos",
+                         "category_id":  "f5944d8e-7d8b-489d-9874-491b8c74dc0d",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "569bdcf7-e25e-4ac4-98d4-31acdd13ce8d",
+                         "name":  "Caciocavallo",
+                         "category_id":  "f5944d8e-7d8b-489d-9874-491b8c74dc0d",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "8ae28c37-5121-433c-bb36-88a09194c6d0",
+                         "name":  "Dulce de leche",
+                         "category_id":  "1828a2ae-c3ac-4fbd-ab40-1773a636a333",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "8f0b7592-3d23-48b8-85b3-1060b26cfa4d",
+                         "name":  "Dulce de cayote",
+                         "category_id":  "1828a2ae-c3ac-4fbd-ab40-1773a636a333",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "cdfad4d0-f18f-4283-9b12-8773b75cef60",
+                         "name":  "Ricota",
+                         "category_id":  "f5944d8e-7d8b-489d-9874-491b8c74dc0d",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     },
+                     {
+                         "id":  "58816cca-3751-40bc-a3ee-2f9e313c28dd",
+                         "name":  "Yogur griego",
+                         "category_id":  "f5944d8e-7d8b-489d-9874-491b8c74dc0d",
+                         "price":  null,
+                         "unit":  "unidad",
+                         "has_flavors":  false,
+                         "active":  true
+                     }
+                 ],
+    "flavors":  [
+                    {
+                        "id":  "b768fc59-b410-40e1-813b-91e95d2f6f65",
+                        "name":  "Natural",
+                        "active":  true
+                    },
+                    {
+                        "id":  "4ef11191-a8f2-43d4-b436-cf4c320e4624",
+                        "name":  "OrÃ©gano",
+                        "active":  true
+                    },
+                    {
+                        "id":  "d56a442d-7e29-4dec-b2ed-5c613e87dc3b",
+                        "name":  "AjÃ­",
+                        "active":  true
+                    },
+                    {
+                        "id":  "59f0c7f1-2b61-482e-84c9-e6d555d359ec",
+                        "name":  "Chimi",
+                        "active":  true
+                    },
+                    {
+                        "id":  "ee04fe9a-e9bb-4fb4-a32a-9e3cf25c42f9",
+                        "name":  "Pimienta",
+                        "active":  true
+                    },
+                    {
+                        "id":  "cf77beb5-1070-498b-ad79-f7f23844c8bb",
+                        "name":  "Provenzal",
+                        "active":  true
+                    },
+                    {
+                        "id":  "ff3ce9a8-bb7c-4684-aa5b-a4edc7e81df1",
+                        "name":  "Albahaca",
+                        "active":  true
+                    },
+                    {
+                        "id":  "3b326201-77ad-467a-b7fc-3a4ff1464a8a",
+                        "name":  "Pesto",
+                        "active":  true
+                    },
+                    {
+                        "id":  "479e9d3f-1f1c-460a-811c-f260aaee697c",
+                        "name":  "Locoto",
+                        "active":  true
+                    },
+                    {
+                        "id":  "21bac83e-fe3f-4ea1-a420-caaa2a5e664a",
+                        "name":  "Venezolano",
+                        "active":  true
+                    }
+                ],
+    "customers":  {
+                      "id":  "fb21ddb7-9181-4ad0-aacd-b3622fc7c91f",
+                      "name":  "Santiago sanna",
+                      "phone":  "3815021165",
+                      "address":  "Juan domingo peron 500",
+                      "notes":  null,
+                      "active":  true,
+                      "created_at":  "2026-12-22T18:32:43.095398+00:00"
+                  },
+    "orders":  {
+
+               },
+    "order_items":  {
+
+                    },
+    "production_days":  {
+
+                        },
+    "production_items":  {
+
+                         },
+    "dairies":  [
+                    {
+                        "id":  "9de41322-89a4-4865-b414-c307d2b7de3c",
+                        "name":  "Fias silva",
+                        "active":  true,
+                        "created_at":  "2026-12-22T20:03:08.41629+00:00"
+                    },
+                    {
+                        "id":  "48006467-4965-45eb-93b2-bcb368299b3b",
+                        "name":  "Romerito",
+                        "active":  true,
+                        "created_at":  "2026-12-22T20:03:21.476866+00:00"
+                    }
+                ],
+    "milk_collection_entries":  {
+
+                                },
+    "settings":  {
+
+                 },
+    "profiles":  [
+                     {
+                         "user_id":  "c992b03b-b28e-4d87-b976-61cee51dbcb6",
+                         "role":  "admin",
+                         "created_at":  "2026-12-22T16:05:50.792139+00:00"
+                     },
+                     {
+                         "user_id":  "19b9ef32-b431-4cf7-9df9-3ab6a4f3456a",
+                         "role":  "familia",
+                         "created_at":  "2026-12-22T20:04:59.418286+00:00"
+                     }
+                 ],
+    "activity_log":  [
+                         {
+                             "id":  1,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "3091a48e-2636-4cd3-8ae8-cc4abd231649",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  2,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "6d347231-822e-4d62-b73c-a9b84451c5f0",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  3,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "5c929dc7-b78f-4c08-8175-6106e8d0e86c",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  4,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "67edd651-1884-429c-9380-6fdd728d5076",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  5,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "dcd5611f-4e80-4317-a6e2-8ef2c1a54387",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  6,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "ceff19ec-af3e-486d-b4ae-0e3cda80af6a",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  7,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "a4123f78-c6b9-4595-8de8-9cd488889391",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  8,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "b4e112a0-f218-430b-b69e-9d4f52cbf906",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  9,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "46868103-d01a-4202-b9cd-d2c5cda3b1e6",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  10,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "f2644a70-8618-4c2d-b7a4-cb5a6cf50033",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  11,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "322c90b4-d453-46a1-aaad-cbd9f2f25b0f",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  12,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "71b6eee5-60ca-4b6d-adbe-794a08894894",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  13,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "5d0606a7-4325-4e6d-b572-2226a4024a5b",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  14,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "569bdcf7-e25e-4ac4-98d4-31acdd13ce8d",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  15,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "8ae28c37-5121-433c-bb36-88a09194c6d0",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  16,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "8f0b7592-3d23-48b8-85b3-1060b26cfa4d",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  17,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "cdfad4d0-f18f-4283-9b12-8773b75cef60",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  18,
+                             "user_id":  null,
+                             "table_name":  "products",
+                             "action":  "INSERT",
+                             "row_id":  "58816cca-3751-40bc-a3ee-2f9e313c28dd",
+                             "created_at":  "2026-12-22T18:35:11.836577+00:00"
+                         },
+                         {
+                             "id":  21,
+                             "user_id":  "c992b03b-b28e-4d87-b976-61cee51dbcb6",
+                             "table_name":  "profiles",
+                             "action":  "INSERT",
+                             "row_id":  "19b9ef32-b431-4cf7-9df9-3ab6a4f3456a",
+                             "created_at":  "2026-12-22T20:04:59.418286+00:00"
+                         }
+                     ]
+}

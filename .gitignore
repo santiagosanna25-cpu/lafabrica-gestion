@@ -1,0 +1,18 @@
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Supabase CLI / temporales
+supabase/.temp/
+supabase/.branches/
+
+# Secretos / entorno (nunca commitear claves reales)
+.env
+.env.*
+*.key
+*.pem
+
+# Logs y temporales
+*.log
+tmp/
