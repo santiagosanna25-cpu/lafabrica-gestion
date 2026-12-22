@@ -120,7 +120,10 @@
 
         milkDairies: [],
         milkEntries: [],
-        lastPaste: null
+        lastPaste: null,
+
+        emailConfig: null,
+        emailLogs: []
     };
 
     /* ==================== SUPABASE ==================== */
@@ -202,6 +205,9 @@
         state.profile = null;
         state.isAdmin = false;
         state.dataReady = false;
+        state.emailConfig = null;
+        state.emailLogs = [];
+        if (typeof clearTimeout === 'function' && typeof emailPollTimer !== 'undefined') clearTimeout(emailPollTimer);
     }
 
     function showLoginErrorFromUrl() {
@@ -394,7 +400,10 @@
         else if (view === 'historial') prepareHistory();
         else if (view === 'catalogo') loadCatalog().then(() => { renderCatalog(); }).catch(toastError);
         else if (view === 'leche') initMilkView().catch(toastError);
-        else if (view === 'admin') loadUsers().catch(toastError);
+        else if (view === 'admin') {
+            loadUsers().catch(toastError);
+            loadEmailAdmin();
+        }
     }
 
 
@@ -2920,6 +2929,224 @@
         toast(role === 'familia' ? 'Acceso de Familia otorgado ✅' : 'Acceso quitado', 'ok');
     }
 
+    /* ==================== ADMIN (CORREO DEL RESUMEN DIARIO) ==================== */
+    const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    const EMAIL_KIND_LABEL = { resumen: 'Resumen de las 11:00', aviso: 'Aviso de las 12:00' };
+    const EMAIL_ORIGIN_LABEL = { cron: 'Automático', manual: 'Envío manual', prueba: 'Prueba' };
+    const EMAIL_STATUS = {
+        pendiente: { label: 'Enviando…', cls: 'warn' },
+        enviado: { label: 'Enviado', cls: 'good' },
+        error: { label: 'Error', cls: 'bad' },
+        omitido: { label: 'Omitido', cls: 'info' }
+    };
+    let emailPollTimer = null;
+
+    function setBtnBusy(btn, busy, busyText) {
+        if (!btn) return;
+        if (busy) {
+            if (!btn.dataset.idleLabel) btn.dataset.idleLabel = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = busyText || 'Procesando…';
+        } else {
+            btn.disabled = false;
+            if (btn.dataset.idleLabel) {
+                btn.textContent = btn.dataset.idleLabel;
+                delete btn.dataset.idleLabel;
+            }
+        }
+    }
+
+    async function loadEmailAdmin() {
+        if (!state.isAdmin) return;
+        try {
+            const { data, error } = await db.rpc('lf_email_config_get');
+            if (error) throw error;
+            state.emailConfig = data || {};
+            renderEmailConfig();
+            await refreshEmailLogs();
+        } catch (e) {
+            console.error(e);
+            const pill = $('emailStatusPill');
+            if (pill) { pill.className = 'pill bad'; pill.textContent = 'Error al cargar'; }
+            const logs = $('emailLogs');
+            if (logs) logs.innerHTML = `<div class="empty-inline">No se pudo cargar el correo: ${esc(errText(e))}</div>`;
+        }
+    }
+
+    async function refreshEmailLogs() {
+        clearTimeout(emailPollTimer);
+        const { data, error } = await db.rpc('lf_email_logs', { p_limit: 12 });
+        if (error) throw error;
+        state.emailLogs = Array.isArray(data) ? data : [];
+        renderEmailLogs();
+        // Mientras haya envíos en curso, consultar de nuevo en unos segundos.
+        if (state.emailLogs.some(l => l.status === 'pendiente')) {
+            emailPollTimer = setTimeout(() => {
+                if (state.isAdmin && state.activeView === 'admin') {
+                    refreshEmailLogs().catch(e => console.error(e));
+                }
+            }, 3500);
+        }
+    }
+
+    function renderEmailConfig() {
+        const cfg = state.emailConfig || {};
+        const pill = $('emailStatusPill');
+        if (pill) {
+            if (cfg.enabled) { pill.className = 'pill good'; pill.textContent = 'Activo'; }
+            else if (cfg.has_api_key && cfg.from_email) { pill.className = 'pill info'; pill.textContent = 'Listo para activar'; }
+            else { pill.className = 'pill'; pill.textContent = 'Sin configurar'; }
+        }
+        const provider = $('emailProvider');
+        if (provider) provider.value = cfg.provider === 'resend' ? 'resend' : 'brevo';
+        if ($('emailFromName')) $('emailFromName').value = cfg.from_name || 'La Fábrica';
+        if ($('emailTo')) $('emailTo').value = cfg.to_email || 'charlisanna131271@gmail.com';
+        if ($('emailAlertTo')) $('emailAlertTo').value = cfg.alert_email || 'charlisanna131271@gmail.com';
+        if ($('emailFrom')) $('emailFrom').value = cfg.from_email || '';
+        if ($('emailEnabled')) $('emailEnabled').checked = !!cfg.enabled;
+        const keyInput = $('emailApiKey');
+        if (keyInput) {
+            keyInput.value = '';
+            keyInput.placeholder = cfg.has_api_key
+                ? `Guardada (${cfg.api_key_hint || '••••'}) · dejá vacío para conservarla`
+                : 'Pegá acá la clave API del proveedor';
+        }
+        const hint = $('emailKeyHint');
+        if (hint) {
+            hint.textContent = cfg.has_api_key
+                ? 'La clave API está guardada cifrada en Supabase Vault. No se muestra en la app; si la cambiás, pegá la nueva.'
+                : 'La clave API se guarda cifrada en Supabase Vault y nunca se muestra en la app.';
+        }
+        updateEmailProviderHints();
+    }
+
+    function updateEmailProviderHints() {
+        const p = $('emailProvider') ? $('emailProvider').value : 'brevo';
+        const from = $('emailFrom');
+        if (from) {
+            from.placeholder = p === 'resend' ? 'onboarding@resend.dev' : 'tu@gmail.com';
+        }
+    }
+
+    async function saveEmailConfig(e) {
+        if (e) e.preventDefault();
+        const provider = $('emailProvider') ? $('emailProvider').value : 'brevo';
+        const to = ($('emailTo').value || '').trim();
+        const alert = ($('emailAlertTo').value || '').trim();
+        const from = ($('emailFrom').value || '').trim();
+        const fromName = ($('emailFromName').value || '').trim() || 'La Fábrica';
+        const key = ($('emailApiKey').value || '').trim();
+        const enabled = $('emailEnabled').checked;
+        const cfg = state.emailConfig || {};
+        if (!EMAIL_RE.test(to)) { toast('El correo de papá (destinatario) no es válido.', 'err'); return; }
+        if (alert && !EMAIL_RE.test(alert)) { toast('El correo de aviso no es válido.', 'err'); return; }
+        if (from && !EMAIL_RE.test(from)) { toast('El correo remitente no es válido.', 'err'); return; }
+        if (enabled) {
+            if (!from) { toast('Para activar el envío cargá el correo remitente verificado en el proveedor.', 'err'); return; }
+            if (!key && !cfg.has_api_key) { toast('Para activar el envío pegá la clave API del proveedor.', 'err'); return; }
+        }
+        const btn = $('btnSaveEmail');
+        setBtnBusy(btn, true, 'Guardando…');
+        try {
+            const { data, error } = await db.rpc('lf_email_config_set', {
+                p_provider: provider,
+                p_to_email: to,
+                p_alert_email: alert || to,
+                p_from_email: from,
+                p_from_name: fromName,
+                p_enabled: enabled,
+                p_api_key: key || null,
+                p_reply_to: cfg.reply_to || null
+            });
+            if (error) throw error;
+            state.emailConfig = data || {};
+            renderEmailConfig();
+            toast(enabled ? 'Correo guardado y activado ✅' : 'Correo guardado (envío automático desactivado)', 'ok');
+            await refreshEmailLogs().catch(e => console.error(e));
+        } catch (err2) {
+            console.error(err2);
+            toast('No se pudo guardar el correo: ' + errText(err2), 'err', 5500);
+        } finally {
+            setBtnBusy(btn, false);
+        }
+    }
+
+    function emailSendError(res, fallback) {
+        const data = res && res.data;
+        if (res && res.error) return errText(res.error);
+        if (data && data.ok) return null;
+        if (data && data.skipped && data.reason === 'deshabilitado') return data.message || 'El envío automático está desactivado.';
+        return (data && (data.error || data.message)) || fallback || 'No se pudo enviar el correo.';
+    }
+
+    async function sendTestEmailNow() {
+        const cfg = state.emailConfig || {};
+        if (!cfg.has_api_key) { toast('Primero guardá la clave API del proveedor.', 'err'); return; }
+        if (!cfg.from_email) { toast('Primero guardá el correo remitente.', 'err'); return; }
+        const btn = $('btnTestEmail');
+        setBtnBusy(btn, true, 'Enviando prueba…');
+        try {
+            const res = await db.rpc('lf_email_send_test', { p_to_email: null });
+            const msg = emailSendError(res, 'No se pudo enviar la prueba.');
+            if (msg) { toast(msg, 'err', 5500); return; }
+            toast(`Prueba enviada a ${res.data.recipient || 'tu correo'}. Puede tardar unos segundos en llegar.`, 'ok', 5000);
+            await refreshEmailLogs().catch(e => console.error(e));
+        } catch (err) {
+            console.error(err);
+            toast('No se pudo enviar la prueba: ' + errText(err), 'err', 5500);
+        } finally {
+            setBtnBusy(btn, false);
+        }
+    }
+
+    async function sendSummaryEmailNow() {
+        const btn = $('btnSendSummaryEmail');
+        setBtnBusy(btn, true, 'Enviando resumen…');
+        try {
+            const res = await db.rpc('lf_email_send_summary_now');
+            const msg = emailSendError(res, 'No se pudo enviar el resumen.');
+            if (msg) { toast(msg, 'err', 5500); return; }
+            toast(`Resumen de hoy enviado a ${res.data.recipient || 'papá'}.`, 'ok', 5000);
+            await refreshEmailLogs().catch(e => console.error(e));
+        } catch (err) {
+            console.error(err);
+            toast('No se pudo enviar el resumen: ' + errText(err), 'err', 5500);
+        } finally {
+            setBtnBusy(btn, false);
+        }
+    }
+
+    function renderEmailLogs() {
+        const box = $('emailLogs');
+        if (!box) return;
+        const logs = state.emailLogs || [];
+        if (!logs.length) {
+            box.innerHTML = `<div class="empty-inline">Todavía no hay envíos registrados. Cuando se mande el resumen o un aviso, aparece acá.</div>`;
+            return;
+        }
+        box.innerHTML = logs.map(l => {
+            const st = EMAIL_STATUS[l.status] || { label: l.status || '—', cls: '' };
+            const kind = EMAIL_KIND_LABEL[l.kind] || l.kind || 'Envío';
+            const origin = EMAIL_ORIGIN_LABEL[l.origin] || l.origin || '';
+            const when = dateTimeFmt(l.created_at);
+            const sent = l.sent_at ? `Enviado ${dateTimeFmt(l.sent_at)}` : '';
+            return `
+            <div class="email-log">
+                <div class="el-main">
+                    <div class="el-title">
+                        <span>${esc(kind)}</span>
+                        <span class="el-date">${esc(dateFmt(l.summary_date))}</span>
+                        <span class="pill ${esc(st.cls)}">${esc(st.label)}</span>
+                    </div>
+                    <small>${esc(l.subject || '')}</small>
+                    <small>Para ${esc(l.recipient || '—')}${origin ? ' · ' + esc(origin) : ''}</small>
+                    ${l.error ? `<small class="el-note err">${esc(l.error)}</small>` : ''}
+                </div>
+                <div class="el-side">${esc(when)}${sent ? `<br>${esc(sent)}` : ''}</div>
+            </div>`;
+        }).join('');
+    }
+
 
     /* ==================== EVENTOS ==================== */
     function safe(promise) {
@@ -3187,7 +3414,7 @@
         });
 
         // ---------- Admin ----------
-        $('btnReloadUsers').addEventListener('click', () => safe(loadUsers().then(() => toast('Usuarios actualizados', 'ok'))));
+        $('btnReloadUsers').addEventListener('click', () => safe(Promise.all([loadUsers(), loadEmailAdmin()]).then(() => toast('Datos actualizados', 'ok'))));
         $('usersList').addEventListener('click', e => {
             const b = e.target.closest('[data-user-act]');
             if (!b) return;
@@ -3196,6 +3423,13 @@
             b.disabled = true;
             safe(setUserRole(userId, act === 'grant' ? 'familia' : null).catch(err => { b.disabled = false; throw err; }));
         });
+
+        // ---------- Admin: correo del resumen diario ----------
+        $('emailConfigForm').addEventListener('submit', e => safe(saveEmailConfig(e)));
+        $('emailProvider').addEventListener('change', updateEmailProviderHints);
+        $('btnTestEmail').addEventListener('click', () => safe(sendTestEmailNow()));
+        $('btnSendSummaryEmail').addEventListener('click', () => safe(sendSummaryEmailNow()));
+        $('btnReloadEmailLogs').addEventListener('click', () => safe(refreshEmailLogs().then(() => toast('Envíos actualizados', 'ok'))));
     }
 
     /* ==================== INICIO ==================== */

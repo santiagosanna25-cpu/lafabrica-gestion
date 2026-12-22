@@ -413,12 +413,73 @@
                 <div class="view-head">
                     <div>
                         <div class="eyebrow">Solo administrador</div>
-                        <h2>Administración de accesos</h2>
+                        <h2>Administración</h2>
                     </div>
                     <button class="btn small secondary" id="btnReloadUsers">↻ Actualizar</button>
                 </div>
                 <div class="noticebox">Para habilitar a alguien de la familia, primero esa persona debe iniciar sesión con su correo. Después aparece acá y le podés dar acceso como <b>Familia</b>.</div>
                 <div id="usersList" class="stack" style="margin-top:12px"></div>
+
+                <div class="card email-card">
+                    <div class="sectionhead">
+                        <div>
+                            <div class="eyebrow">Correo automático</div>
+                            <h3>Resumen diario de producción y litros</h3>
+                        </div>
+                        <span class="pill" id="emailStatusPill">Sin configurar</span>
+                    </div>
+                    <p class="hint" style="margin-bottom:12px">Todos los días a las <b>11:00</b> (hora Argentina) se manda a papá la producción y los litros buscados del día, solo si hay algo cargado. Si a las 11:00 no hay datos o falla el envío, a las <b>12:00</b> se le manda un aviso.</p>
+                    <form id="emailConfigForm" autocomplete="off">
+                        <div class="field-row two">
+                            <div class="field">
+                                <label for="emailProvider">PROVEEDOR</label>
+                                <select id="emailProvider">
+                                    <option value="brevo">Brevo (recomendado)</option>
+                                    <option value="resend">Resend</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="emailFromName">NOMBRE DEL REMITENTE</label>
+                                <input id="emailFromName" type="text" placeholder="La Fábrica" maxlength="80">
+                            </div>
+                        </div>
+                        <div class="field-row two">
+                            <div class="field">
+                                <label for="emailTo">CORREO DE PAPÁ (DESTINATARIO)</label>
+                                <input id="emailTo" type="email" inputmode="email" placeholder="charlisanna131271@gmail.com">
+                            </div>
+                            <div class="field">
+                                <label for="emailAlertTo">AVISO DE LAS 12 (SI NO SALIÓ)</label>
+                                <input id="emailAlertTo" type="email" inputmode="email" placeholder="charlisanna131271@gmail.com">
+                            </div>
+                        </div>
+                        <div class="field-row two">
+                            <div class="field">
+                                <label for="emailFrom">CORREO REMITENTE (VERIFICADO EN EL PROVEEDOR)</label>
+                                <input id="emailFrom" type="email" inputmode="email" placeholder="tu@gmail.com">
+                            </div>
+                            <div class="field">
+                                <label for="emailApiKey">CLAVE API DEL PROVEEDOR</label>
+                                <input id="emailApiKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="Pegá acá la clave API">
+                            </div>
+                        </div>
+                        <div class="hint" id="emailKeyHint" style="margin:-4px 0 10px"></div>
+                        <label class="checkboxline" for="emailEnabled">
+                            <input id="emailEnabled" type="checkbox">
+                            <span>Activar el envío automático todos los días a las 11:00</span>
+                        </label>
+                        <div class="btn-row">
+                            <button class="btn gold" id="btnSaveEmail" type="submit">Guardar configuración</button>
+                            <button class="btn secondary" id="btnTestEmail" type="button">Enviar prueba a mi correo</button>
+                            <button class="btn secondary" id="btnSendSummaryEmail" type="button">Enviar resumen de hoy</button>
+                        </div>
+                    </form>
+                    <div class="email-logs-head">
+                        <div class="form-label" style="margin:0">ÚLTIMOS ENVÍOS</div>
+                        <button class="mini-btn2" id="btnReloadEmailLogs" type="button">↻ Actualizar</button>
+                    </div>
+                    <div id="emailLogs" class="email-logs"><div class="empty-inline">Cargando…</div></div>
+                </div>
             </div>
         </section>
     </main>
