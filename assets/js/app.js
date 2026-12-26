@@ -1123,6 +1123,13 @@
             categoria: item.category || item.categoria || 'PEDIDOS'
         }));
         try {
+            if (order.id) {
+                const { error: historyError } = await db.rpc('lf_save_order_print', {
+                    p_order_id: order.id,
+                    p_ticket: buildTicketHTML(order)
+                });
+                if (historyError) console.error('No se pudo guardar el historial de impresión:', historyError);
+            }
             const result = await sendThermalTicket({
                 cliente: order.customer_name || order.cliente || 'CLIENTE',
                 detalle: order.notes || order.detalle || '',
@@ -1137,9 +1144,10 @@
         }
     }
 
-    function printDefaultCart() {
+    async function printDefaultCart() {
         if (!state.cart.length) { toast('Agregá al menos un producto al carrito.', 'err'); return; }
-        printOrderTicket(buildOrderFromCart());
+        // Al imprimir desde el carrito, primero guardamos el pedido en Supabase.
+        await saveOrder({ printAfter: true, savingLabel: 'Guardando e imprimiendo…' });
     }
 
     function printSavedOrder() {
