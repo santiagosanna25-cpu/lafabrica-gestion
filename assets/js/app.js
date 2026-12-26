@@ -13,6 +13,9 @@
         IMG_BASE: 'assets/img/'
     }, window.LF_CONFIG || {});
 
+    // Puente térmico que ya utiliza la página anterior de pedidos.
+    const THERMAL_API = 'https://script.google.com/macros/s/AKfycbzGB3lp8TNXR6PSYMMW75XvoFtqhZVFG_gw2QPzXR2mlw3R_X0w2-fhtBKYCAIcNjmCiw/exec';
+
     /* ==================== UTILIDADES ==================== */
     const $ = id => document.getElementById(id);
     const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -1087,8 +1090,51 @@
         window.print();
     }
 
-    function printOrderTicket(order) {
-        printHTML(buildTicketHTML(order));
+    async function sendThermalTicket(ticket) {
+        const params = new URLSearchParams({
+            accion: 'crear',
+            cliente: String(ticket.cliente || 'CLIENTE'),
+            detalle: String(ticket.detalle || ''),
+            total: String(Number(ticket.total) || 0),
+            items: JSON.stringify((ticket.items || []).map(item => ({
+                nombre: String(item.nombre || 'Producto'),
+                precio: Number(item.precio) || 0,
+                cantidad: item.cantidad == null ? 0 : item.cantidad,
+                categoria: String(item.categoria || 'OTROS')
+            })))
+        });
+        const response = await fetch(THERMAL_API + '?' + params.toString(), {
+            method: 'GET',
+            cache: 'no-store'
+        });
+        const data = await response.json();
+        if (!response.ok || !data || !data.ok) {
+            throw new Error(data && data.error ? data.error : 'La impresora no confirmó el ticket.');
+        }
+        return data;
+    }
+
+    async function printOrderTicket(order) {
+        const items = order.items || order.order_items || [];
+        const thermalItems = items.map(item => ({
+            nombre: (item.product_name || item.nombre || 'Producto') + (item.flavor ? ' - ' + item.flavor : ''),
+            precio: item.unit_price || item.precio || 0,
+            cantidad: item.quantity == null ? item.cantidad : item.quantity,
+            categoria: item.category || item.categoria || 'PEDIDOS'
+        }));
+        try {
+            const result = await sendThermalTicket({
+                cliente: order.customer_name || order.cliente || 'CLIENTE',
+                detalle: order.notes || order.detalle || '',
+                total: order.total || 0,
+                items: thermalItems
+            });
+            toast('Ticket enviado a la impresora térmica' + (result.numero ? ' · Pedido #' + result.numero : ''), 'ok');
+        } catch (error) {
+            console.error('Impresión térmica:', error);
+            toast('No se pudo conectar con la impresora térmica: ' + errText(error) + '. Se abrirá la impresión del navegador.', 'err', 6500);
+            printHTML(buildTicketHTML(order));
+        }
     }
 
     function printDefaultCart() {
@@ -2681,7 +2727,19 @@
         try {
             const { error } = await db.rpc('lf_save_production_print', { p_date: date, p_ticket: h });
             if (error) throw error;
-            printHTML(h);
+            const thermalItems = filtered.concat(...Array.from(manualGroups.values()).map(list => list)).map(item => ({
+                nombre: item.nombre,
+                precio: 0,
+                cantidad: item.cantidad,
+                categoria: item.categoria
+            }));
+            await sendThermalTicket({
+                cliente: 'PRODUCCION',
+                detalle: (d.resta >= 0 ? 'Sobran: ' : 'FALTAN: ') + Math.abs(d.resta) + ' chicos' + (userNotes ? ' · ' + userNotes : ''),
+                total: 0,
+                items: thermalItems
+            });
+            toast('Producción enviada a la impresora térmica', 'ok');
         } catch (e) {
             toast('No se pudo guardar el historial de impresión: ' + errText(e), 'err', 6000);
         }
