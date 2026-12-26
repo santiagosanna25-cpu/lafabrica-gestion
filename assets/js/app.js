@@ -397,7 +397,7 @@
             populateExtraProductSelect();
         }
         else if (view === 'clientes') loadCustomers().then(renderCustomers).catch(toastError);
-        else if (view === 'historial') prepareHistory();
+        else if (view === 'historial') { prepareHistory(); loadProductionPrintHistory().catch(toastError); }
         else if (view === 'catalogo') loadCatalog().then(() => { renderCatalog(); }).catch(toastError);
         else if (view === 'leche') initMilkView().catch(toastError);
         else if (view === 'admin') {
@@ -2622,7 +2622,7 @@
         prodCalc();
     }
 
-    function printProduction() {
+    async function printProduction() {
         const d = prodDatos();
         const manual = (state.prodItems || []).filter(it => it.source !== 'calculadora' && it.done !== true);
         if (prodVacia(d) && !(state.prod.tachos > 0) && !manual.length) {
@@ -2671,7 +2671,51 @@
         }
         if (userNotes) h += `<p><strong>NOTA:</strong><br>${esc(userNotes).replace(/\n/g, '<br>')}</p>`;
         h += `</div></div>`;
-        printHTML(h);
+        try {
+            const { error } = await db.rpc('lf_save_production_print', { p_date: date, p_ticket: h });
+            if (error) throw error;
+            printHTML(h);
+        } catch (e) {
+            toast('No se pudo guardar el historial de impresión: ' + errText(e), 'err', 6000);
+        }
+    }
+
+    async function loadProductionPrintHistory() {
+        const section = $('view-historial');
+        if (!section) return;
+        let box = $('productionPrintHistory');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'productionPrintHistory';
+            box.className = 'card';
+            section.appendChild(box);
+        }
+        box.textContent = 'Cargando historial de producción…';
+        const { data, error } = await db.from('production_print_history')
+            .select('id,production_date,printed_at,snapshot')
+            .order('printed_at', { ascending: false }).limit(100);
+        if (error) {
+            box.textContent = 'Historial de producción no disponible. Revisá la migración 10.';
+            return;
+        }
+        box.innerHTML = '<h2>Historial de producción impresa</h2>';
+        if (!data.length) { box.append('Todavía no hay impresiones guardadas.'); return; }
+        data.forEach(row => {
+            const details = document.createElement('details');
+            const heading = document.createElement('summary');
+            heading.textContent = dateFmt(row.production_date) + ' · ' +
+                new Date(row.printed_at).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
+            details.appendChild(heading);
+            const body = document.createElement('div');
+            const doc = new DOMParser().parseFromString(row.snapshot.ticket || '', 'text/html');
+            doc.querySelectorAll('script,style').forEach(el => el.remove());
+            doc.querySelectorAll('br').forEach(el => el.replaceWith('\\n'));
+            doc.querySelectorAll('h2,p,tr,div').forEach(el => el.append('\\n'));
+            body.style.whiteSpace = 'pre-wrap';
+            body.textContent = doc.body.textContent.trim();
+            details.appendChild(body);
+            box.appendChild(details);
+        });
     }
 
     async function handleCompareProduction() {
@@ -3366,7 +3410,7 @@
             safe(loadProductionDay(d));
         });
         $('btnSaveProduction').addEventListener('click', () => safe(saveProduction()));
-        $('btnPrintProduction').addEventListener('click', printProduction);
+        $('btnPrintProduction').addEventListener('click', () => safe(printProduction()));
         $('btnClearProduction').addEventListener('click', clearProductionInputs);
         $('btnCompareProduction').addEventListener('click', () => safe(handleCompareProduction()));
         $('btnOpenExtra').addEventListener('click', openExtraSheet);
