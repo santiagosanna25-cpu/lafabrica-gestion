@@ -1157,7 +1157,14 @@
                 new Date(row.printed_at).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
             const body = document.createElement('div');
             body.style.whiteSpace = 'pre-wrap';
-            body.textContent = (items || []).map(it => `${it.product_name}${it.flavor ? ' · ' + it.flavor : ''}: ${fmtQty(it.quantity)} ${it.unit_price ? '× 
+            body.textContent = (items || []).map(it =>
+                String(it.product_name || 'Producto') + (it.flavor ? ' · ' + it.flavor : '') +
+                ': ' + fmtQty(it.quantity) + (it.unit_price ? ' × $' + money(it.unit_price) : '')
+            ).join('\\n') + '\\nTotal: $' + money(order.total || 0);
+            details.append(summary, body);
+            box.appendChild(details);
+        });
+    }
 
     /* ==================== MENSAJES WHATSAPP / COPIAR ==================== */
     function buildCartMessage(nameOverride) {
