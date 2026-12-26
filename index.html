@@ -736,5 +736,21 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/config.js"></script>
 <script src="assets/js/app.js"></script>
+<script>
+/* Respaldo: nunca dejar la pantalla de carga bloqueada si algún script externo falla. */
+window.setTimeout(function () {
+    var boot = document.getElementById('boot');
+    var login = document.getElementById('loginScreen');
+    if (boot && !boot.classList.contains('hidden')) {
+        boot.classList.add('hidden');
+        if (login) login.classList.remove('hidden');
+        var msg = document.getElementById('loginMsg');
+        if (msg && !msg.textContent) {
+            msg.textContent = 'La aplicación tardó demasiado en iniciar. Revisá tu conexión y recargá la página.';
+            msg.classList.add('error');
+        }
+    }
+}, 16000);
+</script>
 </body>
 </html>
