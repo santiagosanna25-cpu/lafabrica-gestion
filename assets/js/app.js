@@ -354,10 +354,17 @@
         });
 
         try {
-            const { data } = await db.auth.getSession();
-            await handleSession(data && data.session ? data.session : null);
+            // Evita que la pantalla "Cargando" quede bloqueada si Supabase no responde.
+            const timeout = ms => new Promise((_, reject) =>
+                setTimeout(() => reject(new Error('La conexión tardó demasiado. Revisá internet y volvé a intentar.')), ms)
+            );
+            const { data } = await Promise.race([db.auth.getSession(), timeout(12000)]);
+            await Promise.race([
+                handleSession(data && data.session ? data.session : null),
+                timeout(15000)
+            ]);
         } catch (e) {
-            console.error(e);
+            console.error('Inicio de sesión:', e);
             showScreen('login');
             setLoginMsg('No se pudo iniciar la app: ' + errText(e), true);
         }
