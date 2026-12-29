@@ -210,6 +210,7 @@
         state.dataReady = false;
         state.emailConfig = null;
         state.emailLogs = [];
+        if (factoryStatusTimer) { clearInterval(factoryStatusTimer); factoryStatusTimer = null; }
         if (typeof clearTimeout === 'function' && typeof emailPollTimer !== 'undefined') clearTimeout(emailPollTimer);
     }
 
@@ -247,6 +248,7 @@
             setLoginMsg('');
             showScreen('app');
             applyRoleUI();
+            startFactoryStatusMonitor();
             if (!state.dataReady) {
                 state.dataReady = true;
                 try { await initAppData(); }
@@ -260,6 +262,60 @@
         state.dataReady = false;
         $('noAccessText').textContent = `Ingresaste como ${session.user.email || 'tu correo'}. Todavía no tenés un permiso asignado. Pedile al administrador que te habilite como Familia.`;
         showScreen('noaccess');
+    }
+
+    let factoryStatusTimer = null;
+    let factoryStatusBusy = false;
+
+    function startFactoryStatusMonitor() {
+        const el = $('factoryStatus');
+        if (!el || !db || !state.user || !state.profile) return;
+        if (factoryStatusTimer) clearInterval(factoryStatusTimer);
+
+        const refresh = async () => {
+            if (factoryStatusBusy || !state.user || !state.profile) return;
+            factoryStatusBusy = true;
+            try {
+                const { data, error } = await db.rpc('lf_factory_status');
+                if (error) throw error;
+                const info = data || {};
+                const age = info.seconds_since == null ? null : Number(info.seconds_since);
+                const online = info.online === true && age !== null && age <= 300;
+                const last = info.last_seen ? new Date(info.last_seen) : null;
+                const lastLabel = last && !isNaN(last.getTime())
+                    ? last.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                    : '';
+
+                let label = 'Esperando notebook';
+                let title = 'Todavía no se recibió la primera señal de la notebook.';
+                let cls = 'unknown';
+                if (online) {
+                    const ago = age < 60 ? age + ' s' : Math.floor(age / 60) + ' min';
+                    label = 'Fábrica en línea';
+                    title = 'Notebook conectada. Última señal hace ' + ago + '.';
+                    cls = 'online';
+                } else if (lastLabel) {
+                    label = 'Fábrica sin conexión';
+                    title = 'Última señal: ' + lastLabel + '. Puede ser un corte de internet o de luz.';
+                    cls = 'offline';
+                }
+                el.className = 'factory-status ' + cls;
+                const span = el.querySelector('span');
+                if (span) span.textContent = label;
+                el.title = title;
+            } catch (err) {
+                console.warn('No se pudo consultar el estado de la fábrica:', err);
+                el.className = 'factory-status unknown';
+                const span = el.querySelector('span');
+                if (span) span.textContent = 'Estado sin verificar';
+                el.title = 'No se pudo consultar Supabase. Esto no confirma un corte en la fábrica.';
+            } finally {
+                factoryStatusBusy = false;
+            }
+        };
+
+        refresh();
+        factoryStatusTimer = setInterval(refresh, 15000);
     }
 
     let authInFlight = null;
