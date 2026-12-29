@@ -318,7 +318,7 @@
                         powerTitle = 'La notebook está desconectada; no se puede verificar si recibe corriente.';
                         powerClass = 'unknown';
                     } else if (source === 'ac') {
-                        powerLabel = charging === true ? 'Notebook cargando' : 'Notebook con corriente';
+                        powerLabel = charging === true ? 'Cargando' : 'Con corriente';
                         if (present === false) powerLabel = 'Notebook con corriente';
                         powerClass = 'online';
                         powerTitle = 'La notebook informa que está conectada al cargador/corriente.';
