@@ -574,31 +574,32 @@ img{max-width:100%;display:block}
 }
 
 
-/* ---------- Ajuste de encabezado y ancho en celulares ---------- */
+/* ---------- Encabezado móvil: centrado y adaptable ---------- */
 html,body{width:100%;max-width:100%;overflow-x:hidden}
-#app{width:100%;min-width:0}
+#app{width:100%;max-width:100%;min-width:0;overflow-x:clip}
 @media (max-width:560px){
-    :root{--appbar-h:86px}
-    .appbar{height:auto;min-height:var(--appbar-h)}
+    .appbar{height:auto!important;min-height:0}
     .appbar-inner{
-        width:100%;height:auto;min-height:var(--appbar-h);
-        padding:7px 12px;gap:6px;flex-wrap:wrap;justify-content:center;
+        box-sizing:border-box;width:100%;max-width:100%;
+        height:auto!important;min-height:0;padding:9px 10px 8px;
+        display:grid;grid-template-columns:minmax(0,1fr);
+        justify-items:center;align-content:center;gap:8px;
     }
-    .appbar-brand{width:100%;justify-content:center;flex:none}
-    .appbar-brand span{display:block}
+    .appbar-brand{width:100%;min-width:0;justify-content:center;gap:8px}
+    .appbar-brand span{display:block!important}
     .appbar-actions{
-        width:100%;justify-content:center;flex-wrap:wrap;
-        gap:5px;min-width:0;
+        width:100%;min-width:0;display:flex;justify-content:center;
+        align-items:center;flex-wrap:wrap;gap:5px;
     }
-    .factory-status{min-height:25px;font-size:10px;padding:0 8px;gap:5px}
-    .factory-status i{width:7px;height:7px}
-    .role{height:25px;font-size:9.5px;padding:0 8px}
-    .appbar-actions .icon-btn{width:32px;height:32px}
+    .appbar-actions .factory-status{font-size:10px;min-height:25px;padding:0 7px;gap:5px}
+    .appbar-actions .factory-status i{width:7px;height:7px}
+    .appbar-actions .role{height:25px;font-size:9px;padding:0 8px}
+    .appbar-email{display:none!important}
 }
-@media (max-width:360px){
-    :root{--appbar-h:94px}
+@media (max-width:370px){
+    .appbar-inner{padding-left:6px;padding-right:6px;gap:6px}
     .appbar-actions{gap:4px}
-    .factory-status{font-size:9px;padding:0 6px}
+    .appbar-actions .factory-status{font-size:9px;padding:0 5px}
 }
 
 /* ---------- Estado de conexión de la fábrica ---------- */
