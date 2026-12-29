@@ -303,6 +303,39 @@
                 const span = el.querySelector('span');
                 if (span) span.textContent = label;
                 el.title = title;
+
+                const powerEl = $('factoryPowerStatus');
+                if (powerEl) {
+                    const source = info.power_source;
+                    const present = info.battery_present;
+                    const charging = info.battery_charging;
+                    const percent = info.battery_percent;
+                    let powerLabel = 'Energía sin verificar';
+                    let powerClass = 'unknown';
+                    let powerTitle = 'Todavía no se recibió información de alimentación de la notebook.';
+                    if (!online) {
+                        powerLabel = 'Energía sin señal';
+                        powerTitle = 'La notebook está desconectada; no se puede verificar si recibe corriente.';
+                        powerClass = 'unknown';
+                    } else if (source === 'ac') {
+                        powerLabel = charging === true ? 'Notebook cargando' : 'Notebook con corriente';
+                        if (present === false) powerLabel = 'Notebook con corriente';
+                        powerClass = 'online';
+                        powerTitle = 'La notebook informa que está conectada al cargador/corriente.';
+                        if (percent !== null && percent !== undefined) powerTitle += ' Batería: ' + percent + '%.';
+                    } else if (source === 'battery') {
+                        powerLabel = 'Con batería';
+                        powerClass = Number(percent) <= 20 ? 'offline' : 'warning';
+                        powerTitle = 'La notebook está funcionando con batería, sin alimentación de corriente.';
+                        if (percent !== null && percent !== undefined) powerTitle += ' Batería restante: ' + percent + '%.';
+                    } else {
+                        powerTitle = 'Windows no pudo determinar si la notebook está conectada a corriente.';
+                    }
+                    powerEl.className = 'factory-status ' + powerClass;
+                    const powerSpan = powerEl.querySelector('span');
+                    if (powerSpan) powerSpan.textContent = powerLabel;
+                    powerEl.title = powerTitle;
+                }
             } catch (err) {
                 console.warn('No se pudo consultar el estado de la fábrica:', err);
                 el.className = 'factory-status unknown';
