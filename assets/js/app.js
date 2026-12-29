@@ -280,7 +280,7 @@
                 if (error) throw error;
                 const info = data || {};
                 const age = info.seconds_since == null ? null : Number(info.seconds_since);
-                const online = info.online === true && age !== null && age <= 300;
+                const online = info.online === true && age !== null && age <= 75;
                 const last = info.last_seen ? new Date(info.last_seen) : null;
                 const lastLabel = last && !isNaN(last.getTime())
                     ? last.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
