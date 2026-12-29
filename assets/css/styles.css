@@ -573,6 +573,27 @@ img{max-width:100%;display:block}
     .email-log .el-side{text-align:left}
 }
 
+/* ---------- Estado de conexión de la fábrica ---------- */
+.factory-status{
+    display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:0 10px;
+    border:1px solid var(--border-strong);border-radius:999px;
+    color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap;
+    background:rgba(255,255,255,.035)
+}
+.factory-status i{display:block;width:8px;height:8px;border-radius:50%;background:#929a98;flex:none}
+.factory-status.online{color:#a9e7c1;border-color:rgba(36,201,107,.35);background:rgba(36,201,107,.08)}
+.factory-status.online i{background:#24c96b;box-shadow:0 0 0 3px rgba(36,201,107,.12)}
+.factory-status.offline{color:#ffc0c0;border-color:rgba(233,95,98,.4);background:rgba(233,95,98,.09)}
+.factory-status.offline i{background:#e95f62;box-shadow:0 0 0 3px rgba(233,95,98,.12)}
+.factory-status.unknown i{background:#d2a95f}
+@media (max-width:560px){
+    .factory-status{font-size:10px;padding:0 7px;gap:5px}
+}
+@media (max-width:390px){
+    .factory-status{font-size:9px;padding:0 6px}
+    .factory-status i{width:7px;height:7px}
+}
+
 /* ---------- Toast ---------- */
 .toast{
     position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);z-index:400;
