@@ -585,6 +585,8 @@ img{max-width:100%;display:block}
 .factory-status.online i{background:#24c96b;box-shadow:0 0 0 3px rgba(36,201,107,.12)}
 .factory-status.offline{color:#ffc0c0;border-color:rgba(233,95,98,.4);background:rgba(233,95,98,.09)}
 .factory-status.offline i{background:#e95f62;box-shadow:0 0 0 3px rgba(233,95,98,.12)}
+.factory-status.warning{color:#f2d18b;border-color:rgba(210,169,95,.4);background:rgba(210,169,95,.09)}
+.factory-status.warning i{background:#d2a95f;box-shadow:0 0 0 3px rgba(210,169,95,.12)}
 .factory-status.unknown i{background:#d2a95f}
 @media (max-width:560px){
     .factory-status{font-size:10px;padding:0 7px;gap:5px}
