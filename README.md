@@ -6,6 +6,7 @@ App web para **La Fábrica (Familia Sanna)**: toma de pedidos al estilo de `lafa
 - **Sitio publicado**: https://santiagosanna25-cpu.github.io/lafabrica-gestion/
 - **Repositorio**: https://github.com/santiagosanna25-cpu/lafabrica-gestion (público, rama `main`, GitHub Pages desde la raíz).
 - **Backend**: Supabase (`La fabrica gestion`, proyecto `clwqnrhupatfgullmzwv`).
+- **Estado de fábrica**: la notebook de impresión informa su conexión a Supabase; el indicador aparece solo en esta app interna. Si no hay señal por 5 minutos, se avisa por correo a todos los perfiles habilitados.
 - **Seguridad**: la app usa solo la `publishable key` pública; el acceso lo controlan las políticas RLS y los roles (`admin` / `familia`). Nunca se expone la `service_role`.
 
 ## Cómo se usa
